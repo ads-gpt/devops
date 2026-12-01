@@ -1,0 +1,37 @@
+services:
+  frontend:
+    build: ./frontend
+    container_name: taskflow-frontend
+    ports:
+      - "3001:80"
+    depends_on:
+      - backend
+    networks:
+      - taskflow-net
+
+  backend:
+    build: ./backend
+    container_name: taskflow-backend
+    environment:
+      MONGO_URL: mongodb://mongodb:27017
+      MONGO_DB: taskflow
+    depends_on:
+      - mongodb
+    networks:
+      - taskflow-net
+
+  mongodb:
+    build: ./mongodb
+    container_name: taskflow-mongodb
+    volumes:
+      - taskflow_data:/data/db
+    networks:
+      - taskflow-net
+
+networks:
+  taskflow-net:
+    driver: bridge
+
+volumes:
+  taskflow_data:
+    name: taskflow_data
